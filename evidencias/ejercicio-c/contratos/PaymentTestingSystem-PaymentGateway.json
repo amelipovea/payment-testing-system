@@ -1,0 +1,125 @@
+{
+  "consumer": {
+    "name": "PaymentTestingSystem"
+  },
+  "interactions": [
+    {
+      "description": "A payment request with insufficient funds",
+      "providerStates": [
+        {
+          "name": "The customer has insufficient funds"
+        }
+      ],
+      "request": {
+        "body": {
+          "amount": 150.00,
+          "currency": "USD",
+          "transactionId": "TX-001"
+        },
+        "headers": {
+          "Accept": "application/json",
+          "Content-Type": "application/json"
+        },
+        "method": "POST",
+        "path": "/payments/authorize"
+      },
+      "response": {
+        "body": {
+          "reason": "INSUFFICIENT_FUNDS",
+          "status": "REJECTED",
+          "transactionId": "TX-001"
+        },
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "status": 402
+      }
+    },
+    {
+      "description": "A valid payment authorization request",
+      "providerStates": [
+        {
+          "name": "The customer has sufficient funds"
+        }
+      ],
+      "request": {
+        "body": {
+          "amount": 150.00,
+          "currency": "USD",
+          "transactionId": "TX-001"
+        },
+        "headers": {
+          "Accept": "application/json",
+          "Content-Type": "application/json"
+        },
+        "method": "POST",
+        "path": "/payments/authorize"
+      },
+      "response": {
+        "body": {
+          "authorizationCode": "AUTH-123",
+          "status": "APPROVED",
+          "transactionId": "TX-001"
+        },
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "matchingRules": {
+          "body": {
+            "$.authorizationCode": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      }
+    },
+    {
+      "description": "A payment request with a zero amount",
+      "providerStates": [
+        {
+          "name": "The payment amount is invalid"
+        }
+      ],
+      "request": {
+        "body": {
+          "amount": 0.00,
+          "currency": "USD",
+          "transactionId": "TX-001"
+        },
+        "headers": {
+          "Accept": "application/json",
+          "Content-Type": "application/json"
+        },
+        "method": "POST",
+        "path": "/payments/authorize"
+      },
+      "response": {
+        "body": {
+          "message": "Invalid payment amount",
+          "status": "ERROR"
+        },
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "status": 400
+      }
+    }
+  ],
+  "metadata": {
+    "pact-jvm": {
+      "version": "4.6.17"
+    },
+    "pactSpecification": {
+      "version": "3.0.0"
+    }
+  },
+  "provider": {
+    "name": "PaymentGateway"
+  }
+}

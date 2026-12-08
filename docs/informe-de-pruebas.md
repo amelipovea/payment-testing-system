@@ -108,3 +108,53 @@ Las pruebas se enfocaron en las operaciones de almacenamiento y consulta por fec
 ### Evidencias
 
 Las capturas de ejecución y los reportes generados por Surefire y Failsafe se encuentran en la carpeta `evidencias/ejercicio-b/`.
+
+## Ejercicio C — Pruebas de contratos y simulación de servicios HTTP
+
+### Implementación
+
+Se implementó un cliente HTTP mediante Spring RestClient para establecer la comunicación con una pasarela de pagos externa. El cliente realiza solicitudes POST al endpoint `/payments/authorize` y procesa las respuestas según su código de estado HTTP.
+
+Se definieron objetos para representar los datos de solicitud y respuesta, utilizando el formato JSON para el intercambio de información.
+
+### Pruebas de contratos con Pact
+
+Se utilizó Pact JVM para definir y comprobar el contrato de comunicación entre el consumidor PaymentTestingSystem y el proveedor PaymentGateway.
+
+Se establecieron tres interacciones que incluyen escenarios de autorización exitosa, rechazo por fondos insuficientes y solicitudes con montos inválidos.
+
+Las pruebas comprobaron el método HTTP, la ruta del endpoint, los encabezados, el contenido de las solicitudes y las respuestas esperadas. Como resultado, se generó un contrato JSON utilizando la especificación Pact V3.
+
+### Simulación mediante WireMock
+
+Se utilizó WireMock para simular el comportamiento de la pasarela de pagos y evaluar la respuesta del cliente HTTP ante diferentes situaciones.
+
+Además de los tres escenarios definidos en Pact, se incorporó un caso de error interno del servidor para comprobar que el cliente maneja correctamente los errores HTTP inesperados.
+
+### Resultados
+
+| Escenario | Código HTTP | Pact | WireMock |
+|---|---:|---|---|
+| Pago autorizado | 200 | Exitoso | Exitoso |
+| Fondos insuficientes | 402 | Exitoso | Exitoso |
+| Monto inválido | 400 | Exitoso | Exitoso |
+| Error interno del servidor | 500 | No evaluado | Exitoso |
+| Total | | 3/3 | 4/4 |
+
+### Análisis de resultados
+
+Las siete pruebas se ejecutaron exitosamente. Se comprobó que el cliente construye correctamente las solicitudes HTTP y procesa las respuestas de acuerdo con los escenarios establecidos.
+
+Pact permitió formalizar las expectativas de comunicación desde la perspectiva del consumidor mediante un contrato reutilizable. Por otra parte, WireMock facilitó la simulación independiente del servicio externo y la comprobación del comportamiento del cliente ante diferentes respuestas.
+
+El escenario adicional HTTP 500 permitió verificar que los errores inesperados del servidor generan una excepción, diferenciándolos de las respuestas de negocio previstas.
+
+### Limitaciones
+
+Las pruebas se realizaron utilizando servidores simulados. No se implementó una pasarela de pagos real ni se realizaron transacciones monetarias.
+
+El contrato Pact fue comprobado desde el consumidor, pero no se realizó una verificación contra una implementación real del proveedor. Tampoco se evaluaron aspectos como tiempos de espera, reintentos o rendimiento de la comunicación HTTP.
+
+### Evidencias
+
+Las capturas de ejecución, los reportes de pruebas y el contrato JSON generado por Pact se encuentran en la carpeta `evidencias/ejercicio-c/`.
