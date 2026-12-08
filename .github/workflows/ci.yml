@@ -1,3 +1,4 @@
+
 name: Payment Testing CI
 
 on:
@@ -37,3 +38,39 @@ jobs:
 
       - name: Ejecutar pruebas y mutation testing
         run: mvn -B -ntp clean verify pitest:mutationCoverage
+
+      - name: Publicar reportes Surefire
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: surefire-reports
+          path: target/surefire-reports/
+          retention-days: 30
+          if-no-files-found: warn
+
+      - name: Publicar reportes Failsafe
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: failsafe-reports
+          path: target/failsafe-reports/
+          retention-days: 30
+          if-no-files-found: warn
+
+      - name: Publicar reporte PIT
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: pitest-report
+          path: target/pit-reports/
+          retention-days: 30
+          if-no-files-found: warn
+
+      - name: Publicar contratos Pact
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: pact-contracts
+          path: target/pacts/
+          retention-days: 30
+          if-no-files-found: warn
