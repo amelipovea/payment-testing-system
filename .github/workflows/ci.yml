@@ -1,0 +1,39 @@
+name: Payment Testing CI
+
+on:
+  push:
+    branches: [main]
+
+  pull_request:
+    branches: [main]
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    name: Compilacion y pruebas
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+
+    steps:
+      - name: Obtener codigo del repositorio
+        uses: actions/checkout@v6
+
+      - name: Configurar Java 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Verificar entorno
+        run: |
+          java -version
+          mvn --version
+          docker version
+
+      - name: Ejecutar pruebas y mutation testing
+        run: mvn -B -ntp clean verify pitest:mutationCoverage
