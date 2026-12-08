@@ -1,0 +1,28 @@
+# Maven
+target/
+!.mvn/wrapper/maven-wrapper.jar
+
+# Visual Studio Code
+.vscode/
+
+# Archivos de IDE
+.idea/
+*.iml
+.classpath
+.project
+.settings/
+.factorypath
+
+# Archivos temporales y del sistema
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
+
+# Variables de entorno y credenciales
+.env
+.env.*
+!.env.example
+
+# Archivos generados por Spring Initializr
+HELP.md
