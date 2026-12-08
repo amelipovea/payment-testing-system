@@ -158,3 +158,58 @@ El contrato Pact fue comprobado desde el consumidor, pero no se realizó una ver
 ### Evidencias
 
 Las capturas de ejecución, los reportes de pruebas y el contrato JSON generado por Pact se encuentran en la carpeta `evidencias/ejercicio-c/`.
+
+## Integración continua
+
+Como complemento a los ejercicios planteados, se implementó un proceso de integración continua mediante GitHub Actions.
+
+Se configuró un workflow que prepara un entorno Ubuntu con Java 21, compila el proyecto y ejecuta las pruebas mediante Maven. Las pruebas de integración con PostgreSQL utilizan Testcontainers para iniciar automáticamente la base de datos.
+
+También se incorporó la publicación de reportes como artefactos descargables. Esto facilita la consulta de resultados de Surefire, Failsafe, PIT y Pact, incluso cuando se producen fallos durante la ejecución y existen reportes disponibles.
+
+La ejecución exitosa del workflow permitió comprobar el funcionamiento del proyecto en un entorno independiente del equipo utilizado para su desarrollo.
+
+## Resultados generales
+
+| Estrategia de pruebas | Ejecutadas | Exitosas | Fallidas |
+|---|---:|---:|---:|
+| Pruebas unitarias | 18 | 18 | 0 |
+| Integración con H2 | 8 | 8 | 0 |
+| Integración con PostgreSQL | 8 | 8 | 0 |
+| Contratos con Pact | 3 | 3 | 0 |
+| Simulación con WireMock | 4 | 4 | 0 |
+| Inicialización de Spring Boot | 1 | 1 | 0 |
+| Total | 42 | 42 | 0 |
+
+La validación completa del proyecto finalizó exitosamente en el entorno local. También se comprobó su ejecución mediante GitHub Actions.
+
+El análisis de mutación obtuvo una cobertura del 100 % en las clases evaluadas del módulo de comisiones. Los doce mutantes generados fueron eliminados, sin identificar mutantes supervivientes ni mutantes sin cobertura.
+
+| Indicador | Entorno local | GitHub Actions |
+|---|---:|---:|
+| Sistema operativo | Windows | Ubuntu |
+| Cobertura de líneas analizadas por PIT | 100 % | 100 % |
+| Mutantes eliminados | 12/12 | 12/12 |
+| Mutation score | 100 % | 100 % |
+| Tiempo de ejecución de Maven | 18,700 s | 31,933 s |
+| Resultado de compilación | Exitoso | Exitoso |
+
+Los tiempos corresponden a las ejecuciones registradas como evidencias y pueden variar según las características de cada entorno.
+
+## Conclusiones
+
+1. Las pruebas unitarias permitieron comprobar las reglas de negocio del cálculo de comisiones, especialmente en los valores límite y los casos de redondeo. El uso de Mockito facilitó el aislamiento de las dependencias, mientras que PIT permitió evaluar la capacidad de las pruebas para detectar modificaciones en la lógica del servicio.
+
+2. Las pruebas de integración permitieron verificar el comportamiento del repositorio de transacciones utilizando dos motores de bases de datos. La reutilización de los mismos escenarios en H2 y PostgreSQL facilitó la comparación de resultados y redujo la duplicación de código.
+
+3. Pact y WireMock permitieron evaluar la comunicación con un servicio externo sin depender de una pasarela de pagos real. Ambas herramientas demostraron ser complementarias, ya que una permitió establecer las expectativas del contrato y la otra comprobar el comportamiento del cliente HTTP ante diferentes respuestas.
+
+4. La integración continua permitió automatizar la validación del proyecto y comprobar su funcionamiento en un entorno diferente al de desarrollo. La publicación de reportes y el uso progresivo de commits facilitaron la trazabilidad de los cambios y la consulta de los resultados.
+
+## Lecciones aprendidas
+
+El desarrollo de las pruebas permitió comprender que una cobertura elevada no garantiza por sí sola la calidad de un conjunto de pruebas. Es necesario seleccionar escenarios representativos y comprobar que las pruebas puedan detectar errores en las reglas de negocio.
+
+También se identificó la importancia de combinar diferentes estrategias de pruebas. Cada una permite evaluar aspectos específicos del sistema y aporta un nivel distinto de confianza sobre su funcionamiento.
+
+Finalmente, la automatización y el control de versiones demostraron ser elementos importantes para mantener un proceso de desarrollo organizado, reproducible y fácil de verificar.
